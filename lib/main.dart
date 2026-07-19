@@ -184,6 +184,15 @@ class MonitoringScreen extends StatelessWidget {
     var turbidityInfo = _getTurbidityStatus(turbidity);
     var gasInfo = _getGasStatus(kadarGas);
 
+    // KENDALI RESPONSIF LAYAR
+    double screenWidth = MediaQuery.of(context).size.width;
+    
+    // Jika layar lebar (>650 logical pixels seperti Web), pakai 4 kolom. Jika HP, tetap 2 kolom.
+    int columnCount = screenWidth > 650 ? 4 : 2;
+    
+    // Mengatur rasio (Lebar : Tinggi). Di Web dibuat 1.4 agar agak persegi panjang mendatar (tidak raksasa)
+    double aspectRatio = screenWidth > 650 ? 1.4 : 1.0;
+
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -194,9 +203,10 @@ class MonitoringScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Expanded(
               child: GridView.count(
-                crossAxisCount: 2,
+                crossAxisCount: columnCount,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
+                childAspectRatio: aspectRatio,
                 children: [
                   _buildSensorCard('Suhu (DS18B20)', '${suhu.toStringAsFixed(1)} °C', suhuInfo['status'], suhuInfo['color'], Icons.thermostat, Colors.orange),
                   _buildSensorCard('Gas Amonia (MQ-135)', '${kadarGas.toStringAsFixed(2)} PPM', gasInfo['status'], gasInfo['color'], Icons.gas_meter, Colors.redAccent),
