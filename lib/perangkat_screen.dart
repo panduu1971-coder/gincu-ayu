@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
 
-class PerangkatScreen extends StatefulWidget {
-  const PerangkatScreen({super.key});
+class PerangkatScreen extends StatelessWidget {
+  final bool isOtomatis;
+  final bool pompa1Aktif;
+  final bool pompa2Aktif;
+  final bool aeratorAktif;
+  
+  // Fungsi penampung perubahan state dari user
+  final ValueChanged<bool> onModeChanged;
+  final ValueChanged<bool> onPompa1Changed;
+  final ValueChanged<bool> onPompa2Changed;
+  final ValueChanged<bool> onAeratorChanged;
 
-  @override
-  State<PerangkatScreen> createState() => _PerangkatScreenState();
-}
-
-class _PerangkatScreenState extends State<PerangkatScreen> {
-  // Mode Sistem: true = Otomatis, false = Manual
-  bool _isOtomatis = true;
-
-  // Status Aktuator (Hanya bisa diubah manual jika _isOtomatis = false)
-  bool _pompa1Aktif = false;
-  bool _pompa2Aktif = false;
-  bool _aeratorAktif = true;
+  const PerangkatScreen({
+    super.key,
+    required this.isOtomatis,
+    required this.pompa1Aktif,
+    required this.pompa2Aktif,
+    required this.aeratorAktif,
+    required this.onModeChanged,
+    required this.onPompa1Changed,
+    required this.onPompa2Changed,
+    required this.onAeratorChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,46 +32,41 @@ class _PerangkatScreenState extends State<PerangkatScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Kontrol & Mode Perangkat',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
+            const Text('Kontrol & Mode Perangkat', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
 
-            // KARTU PENGATURAN MODE (OTOMATIS / MANUAL)
+            // KARTU INDIKATOR MODE
             Card(
               elevation: 4,
-              color: _isOtomatis ? Colors.blue.shade50 : Colors.orange.shade50,
+              color: isOtomatis ? Colors.blue.shade50 : Colors.orange.shade50,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _isOtomatis ? 'Mode: Otomatis' : 'Mode: Manual (Override)',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _isOtomatis 
-                              ? 'Sistem otomatis mengontrol pompa berdasarkan sensor.' 
-                              : 'Anda dapat mengontrol semua perangkat secara mandiri.',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-                        ),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isOtomatis ? 'Mode: Otomatis' : 'Mode: Manual (Override)',
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            isOtomatis 
+                                ? 'Sistem otomatis mengontrol pompa berdasarkan sensor.' 
+                                : 'Anda dapat mengontrol semua perangkat secara mandiri.',
+                            style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                          ),
+                        ],
+                      ),
                     ),
                     Switch(
-                      value: _isOtomatis,
+                      value: isOtomatis,
                       activeColor: Colors.blue,
-                      onChanged: (value) {
-                        setState(() {
-                          _isOtomatis = value;
-                        });
-                      },
+                      onChanged: onModeChanged,
                     ),
                   ],
                 ),
@@ -77,30 +80,30 @@ class _PerangkatScreenState extends State<PerangkatScreen> {
             ),
             const SizedBox(height: 10),
 
-            // DAFTAR AKTUATOR
+            // DAFTAR PERANGKAT
             Expanded(
               child: ListView(
                 children: [
                   _buildDeviceCard(
                     name: 'Pompa 1 (Kuras Air)',
-                    isActive: _pompa1Aktif,
+                    isActive: pompa1Aktif,
                     icon: Icons.local_activity,
                     color: Colors.red,
-                    onChanged: _isOtomatis ? null : (val) => setState(() => _pompa1Aktif = val),
+                    onChanged: isOtomatis ? null : onPompa1Changed,
                   ),
                   _buildDeviceCard(
                     name: 'Pompa 2 (Tambah Air)',
-                    isActive: _pompa2Aktif,
+                    isActive: pompa2Aktif,
                     icon: Icons.water_drop,
                     color: Colors.blue,
-                    onChanged: _isOtomatis ? null : (val) => setState(() => _pompa2Aktif = val),
+                    onChanged: isOtomatis ? null : onPompa2Changed,
                   ),
                   _buildDeviceCard(
                     name: 'Aerator Oksigen',
-                    isActive: _aeratorAktif,
+                    isActive: aeratorAktif,
                     icon: Icons.air,
                     color: Colors.teal,
-                    onChanged: _isOtomatis ? null : (val) => setState(() => _aeratorAktif = val),
+                    onChanged: isOtomatis ? null : onAeratorChanged,
                   ),
                 ],
               ),
@@ -111,7 +114,6 @@ class _PerangkatScreenState extends State<PerangkatScreen> {
     );
   }
 
-  // Widget Helper untuk baris perangkat
   Widget _buildDeviceCard({
     required String name,
     required bool isActive,
@@ -139,7 +141,6 @@ class _PerangkatScreenState extends State<PerangkatScreen> {
         trailing: Switch(
           value: isActive,
           activeColor: color,
-          // Jika onChanged bernilai null (karena Mode Otomatis), switch akan otomatis disable/beku
           onChanged: onChanged, 
         ),
       ),
